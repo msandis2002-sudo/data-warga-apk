@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "234498037736",
+    "firebase_url": "https://data-warga-rt01-8df1b-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "data-warga-rt01-8df1b",
+    "storage_bucket": "data-warga-rt01-8df1b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:234498037736:android:fa6851bbb5f6ecd542365d",
+        "android_client_info": {
+          "package_name": "id.rt01.datawarga"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCmrVhPi1hTA53B7Sf-V36ptY8pjuCk2mc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
