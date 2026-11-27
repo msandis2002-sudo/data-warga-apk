@@ -19,11 +19,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install Android SDK & Gradle
+      - name: Install Android SDK & Gradle Wrapper
         run: |
           set -e
           sudo apt-get update
-          sudo apt-get install -y gradle unzip curl
+          sudo apt-get install -y unzip curl
 
           export ANDROID_HOME=$HOME/android-sdk
           export ANDROID_SDK_ROOT=$ANDROID_HOME
@@ -40,9 +40,13 @@ jobs:
             "platforms;android-34" \
             "build-tools;34.0.0"
 
+          mkdir -p /tmp/gradle-init
+          curl -sSL "https://services.gradle.org/distributions/gradle-8.4-bin.zip" -o /tmp/gradle-8.4-bin.zip
+          unzip -q /tmp/gradle-8.4-bin.zip -d /tmp/gradle-init
+
           echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
           echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> $GITHUB_ENV
-          echo "$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:/tmp/gradle-init/gradle-8.4/bin" >> $GITHUB_PATH
           echo "sdk.dir=$ANDROID_HOME" > local.properties
 
       - name: Create Android WebView project
@@ -55,10 +59,19 @@ jobs:
           mkdir -p app/src/main/res/mipmap-xhdpi
           mkdir -p app/src/main/res/mipmap-xxhdpi
           mkdir -p app/src/main/res/mipmap-xxxhdpi
+          mkdir -p gradle/wrapper
 
           cat << 'EOF' > settings.gradle
           rootProject.name = "DataWarga"
           include ':app'
+          EOF
+
+          cat << 'EOF' > gradle/wrapper/gradle-wrapper.properties
+          distributionBase=GRADLE_USER_HOME
+          distributionPath=wrapper/dists
+          distributionUrl=https\://services.gradle.org/distributions/gradle-8.4-bin.zip
+          zipStoreBase=GRADLE_USER_HOME
+          zipStorePath=wrapper/dists
           EOF
 
           cat << 'EOF' > build.gradle
@@ -204,8 +217,10 @@ jobs:
             done
           fi
 
+          gradle wrapper --gradle-version 8.4 --distribution-type bin --no-daemon
+
       - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
